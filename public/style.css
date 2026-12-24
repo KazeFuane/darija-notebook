@@ -378,6 +378,7 @@ h1 em {
     font-weight: 500;
 }
 .search {
+    position: relative;
     width: min(720px, 65%);
     margin: 26px auto 18px;
     text-align: left;
@@ -448,6 +449,108 @@ h1 em {
 .try a:hover {
     background: var(--card);
     color: var(--accent);
+}
+
+.search-feedback {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+.suggestions {
+    position: absolute;
+    z-index: 1;
+    inset: calc(100% + 10px) -1px auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px #12272824;
+    padding: 6px;
+}
+#match-heading {
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 650;
+    padding: 6px 12px 9px;
+}
+#matches {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: min(46dvh, 24rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+#matches li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 13px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: var(--read);
+    color: var(--body);
+    min-height: 50px;
+    overflow-wrap: anywhere;
+}
+#matches li:hover,
+#matches [aria-selected='true'] {
+    background: var(--tint);
+}
+#matches [aria-selected='true'] {
+    box-shadow: inset 3px 0 var(--accent);
+}
+#matches li > span {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    column-gap: 12px;
+}
+#matches .match {
+    font-weight: 700;
+    color: var(--accent);
+}
+#matches .context {
+    font-size: 0.94em;
+    color: var(--muted);
+}
+#matches [dir='rtl'] {
+    margin-left: auto;
+    text-align: right;
+    font: 550 1.42em/1.65 Naskh, var(--arabic);
+}
+.corrections {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+.corrections a {
+    font-size: var(--read);
+    font-weight: 600;
+    background: var(--tint);
+    padding: 10px 20px;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+    #matches li {
+        gap: 9px;
+        padding-inline: 9px;
+    }
+    #matches li > span {
+        display: grid;
+        line-height: 1.4;
+    }
+    #matches .context {
+        font-size: 0.85em;
+    }
+    #matches [dir='rtl'] {
+        max-width: 46%;
+        flex-shrink: 0;
+    }
 }
 
 /* Results */

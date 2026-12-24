@@ -36,6 +36,10 @@ The local models, import caches, checkpoints and backups are excluded from Git. 
 
 To back up vocabulary, stop the local server and copy database/darija.db to a separate location. Keep this file when updating the code. Editing sample.sql only affects new databases.
 
-Run `php test.php` for 23 search checks using an isolated in-memory database.
+Start typing to see up to six matches from the local dictionary. Choose one by clicking, tapping or using the arrow keys and Enter. Escape closes the list. Enter without a selection searches for the text you typed.
+
+If no word starts with your query, the dictionary checks for close spellings from three characters onward. It allows one change for short words and two for words of six or more characters. Swapping adjacent letters counts as one change. Searches with no results also show suggested corrections when available.
+
+Run `php test.php` for search and suggestion checks using an isolated in-memory database.
 
 Conceptual inspiration came from Yassir El Attar's Linguistic Roadmap to Darija.

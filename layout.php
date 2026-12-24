@@ -15,7 +15,7 @@ function pageHeader(string $title, string $active): void
 <meta name="color-scheme" content="light dark">
 <title><?= escape($title) ?> · Darija Notebook</title>
 <script src="reader.js"></script>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>

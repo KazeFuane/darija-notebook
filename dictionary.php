@@ -2,6 +2,7 @@
 require_once __DIR__ . '/pronunciation.php';
 const HEADWORDS = ['arabic','latin','english','msa'];
 const PAGE_SIZE = 20;
+const FLAGGED_ENTRIES = "e.reviewed=0 AND e.usage_flags <> ''";
 
 function escape($text): string
 {
@@ -116,14 +117,14 @@ function lookup(string $query, int $page = 0, ?int &$total = null, bool $flagged
     }
     $params = [];
     $join = '';
-    $filter = $flagged ? " WHERE e.reviewed=0 AND e.usage_flags <> ''" : '';
+    $filter = $flagged ? ' WHERE ' . FLAGGED_ENTRIES : '';
     $order = 'e.id';
     if ($key !== '') {
-        $matches = 'SELECT entry_id, max(normalized = :key) AS exact FROM terms
+        $matches = 'SELECT entry_id, max((normalized = :key) + (instr(normalized, :key) = 1)) AS priority FROM terms
                     WHERE instr(normalized, :key) > 0 GROUP BY entry_id';
         $params = ['key'=>$key];
         $join = " JOIN ($matches) m ON m.entry_id=e.id";
-        $order = 'exact DESC, e.id';
+        $order = 'priority DESC, e.id';
     }
     $count = $db->prepare("SELECT count(*) FROM entries e $join $filter");
     $count->execute($params);

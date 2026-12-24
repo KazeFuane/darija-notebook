@@ -1,16 +1,18 @@
 <?php
-require __DIR__ . '/../dictionary.php';
+require __DIR__ . '/../suggestions.php';
 require __DIR__ . '/../layout.php';
 $query = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
 $page = max(1, min(10000000, (int)($_GET['page'] ?? 1)));
 $editor = localEditor();
 $flagged = $editor && isset($_GET['flagged']);
 $words = lookup($query, $page, $total, $flagged);
+$alternatives = !$total && $query !== '' ? suggestions($query, $flagged)['items'] : [];
 $link = '?q=' . rawurlencode($query) . ($flagged ? '&amp;flagged=1' : '') . '&amp;page=';
 $pages = (int) ceil($total / PAGE_SIZE);
 $heading = $flagged ? 'Flagged drafts' : ($query !== '' ? 'Search results' : 'All entries');
 pageHeader($flagged ? 'Review' : 'Dictionary', $flagged ? 'review' : 'dictionary');
 ?>
+<script src="search.js" defer></script>
 <main id="content">
     <div class="hero">
         <h1>Darija <em>Dictionary</em></h1>
@@ -19,8 +21,15 @@ pageHeader($flagged ? 'Review' : 'Dictionary', $flagged ? 'review' : 'dictionary
             <?= icon('search') ?>
             <input id="q" name="q" type="search" dir="auto" value="<?= escape($query) ?>"
                    placeholder="Search in Darija, Arabizi, Arabic or English"
-                   aria-label="Search in Darija, Arabizi, Standard Arabic or English" autocomplete="off">
+                   aria-label="Search in Darija, Arabizi, Standard Arabic or English" autocomplete="off"
+                   autocapitalize="off" spellcheck="false" enterkeyhint="search"
+                   role="combobox" aria-autocomplete="list" aria-controls="matches" aria-expanded="false">
             <button type="submit" class="button">Search</button>
+            <div class="suggestions" hidden>
+                <div id="match-heading"></div>
+                <ul role="listbox" aria-labelledby="match-heading" id="matches"></ul>
+            </div>
+            <span class="search-feedback" role="status" aria-live="polite"></span>
         </form>
         <div class="try">Try
             <?php foreach (['coffee','kifach','كتاب','أين'] as $example): ?>
@@ -41,9 +50,18 @@ pageHeader($flagged ? 'Review' : 'Dictionary', $flagged ? 'review' : 'dictionary
         </div>
         <?php if (!$words): ?>
         <div class="empty">
-            <h3><?= $total ? 'Page unavailable' : 'No matches' ?></h3>
-            <p><?= $total ? 'Go back to the beginning of these results.' : 'Try a shorter spelling or search in another language.' ?></p>
-            <a class="button" href="<?= $total ? $link . '1' : './' ?>"><?= $total ? 'First page' : 'Browse all entries' ?></a>
+            <?php if ($alternatives): ?>
+            <h3>Did you mean?</h3>
+            <div class="corrections">
+                <?php foreach ($alternatives as $item): ?>
+                <a href="?q=<?= rawurlencode($item['word']) ?><?= $flagged ? '&amp;flagged=1' : '' ?>"><bdi><?= escape($item['word']) ?></bdi></a>
+                <?php endforeach ?>
+            </div>
+            <?php else: ?>
+                <h3><?= $total ? 'Page unavailable' : 'No matches' ?></h3>
+                <p><?= $total ? 'Go back to the beginning of these results.' : 'Try a shorter spelling or search in another language.' ?></p>
+                <a class="button" href="<?= $total ? $link . '1' : './' ?>"><?= $total ? 'First page' : 'Browse all entries' ?></a>
+            <?php endif ?>
         </div>
         <?php endif ?>
         <section aria-label="<?= $heading ?>" class="entries">
