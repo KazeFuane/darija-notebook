@@ -1,0 +1,41 @@
+# Darija Notebook
+
+## Run locally
+
+From this folder, use PHP 8 with pdo_sqlite enabled. Run `php -S 127.0.0.1:8074 -t public` and open http://127.0.0.1:8074/. Stop with Ctrl+C. Restart with the same command.
+
+## Manage vocabulary
+
+Open http://127.0.0.1:8074/admin.php or select Add word. Enter the Darija word in Arabic and Latin script, the Modern Standard Arabic equivalent and the English meaning. Use commas between alternate spellings. The optional IPA fields accept readings with or without slashes. Save each distinct meaning separately.
+
+Saving makes the word searchable immediately. Use Edit word on its dictionary card to add definitions, parallel examples, source, region or speaker review later. The editor trusts local users and is intended for the loopback server above.
+
+## Bulk vocabulary
+
+Run `./import.ps1` in PowerShell to cache and load 26 vocabulary files from [DODa](https://github.com/darija-open-dataset/dataset/tree/feb88ff23153283c47d83dd677b432fe0cbac15a), © 2024 aissam & hamza, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Noncommercial use only under this license. The importer groups normalized Arabic and English pairs, combines spellings and records the source files and revision. Repeated runs skip previously imported pairs, including edited entries. Standard Arabic is optional. IPA and translations require separate enrichment.
+
+## Offline Standard Arabic enrichment
+
+After importing vocabulary, run `python -X utf8 msa_candidates.py` then `php fill-msa.php`. The first command uses the local models and cached word list in database/msa. The second fills entries where both MSA fields are empty, skipping edits made since generation. The dictionary itself only needs PHP and SQLite.
+
+Candidates use Arabic headwords and pronunciation data adapted from [Wiktionary contributors via Kaikki](https://kaikki.org/dictionary/Arabic/) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), the English–Arabic Argos model, a correction glossary, Shakkala vowel predictions and pronunciation rules. Review the intended sense, vowel marks and IPA before treating a draft as verified.
+
+## Definitions and examples
+
+Each card has definitions and a parallel example in English, Moroccan Darija and Standard Arabic. **Review flagged drafts** filters the current search. A wording flag marks a rule-based Darija adaptation, a sense flag indicates a missing literal Arabic match, and a form flag indicates an English example with a different surface form. Inflection can trigger these checks. Unflagged drafts still need speaker review.
+
+The local batch used Qwen 3.5 4B, [DODa sentences](https://github.com/darija-open-dataset/dataset/tree/feb88ff23153283c47d83dd677b432fe0cbac15a/sentences), [English to Darija](https://huggingface.co/essprod/darija-mt-onnx), [MSA to Darija](https://huggingface.co/oddadmix/50M-Darija-MSA-v1), Argos and local vocabulary corrections. The dictionary serves saved text directly from SQLite.
+
+With the existing local models and Qwen running on loopback port 18741 via llama-server, the batch order is `python -X utf8 draft.py`, `python -X utf8 usage_translate.py`, `python -X utf8 assemble_usage.py`, then `php fill-usage.php`. The assembler also reads usage.tsv for selected entries. Checkpoints in database/msa belong to this database. The final step skips stale revisions and preserves completed fields. Back up the database before running a new batch.
+
+## Storage
+
+The repository includes a populated database/darija.db. Local edits change this tracked file. If it is missing, the first dictionary request creates a smaller database from sample.sql and schema.sql in a transaction. The eight AI-assisted teaching examples and IPA readings await speaker review. Each entry represents one sense. The terms table stores searchable spellings and normalized keys. Search ignores Arabic vowel marks and common alif differences and ranks exact matches first.
+
+The local models, import caches, checkpoints and backups are excluded from Git. They are unnecessary for browsing or editing the saved dictionary.
+
+To back up vocabulary, stop the local server and copy database/darija.db to a separate location. Keep this file when updating the code. Editing sample.sql only affects new databases.
+
+Run `php test.php` for 23 search checks using an isolated in-memory database.
+
+Conceptual inspiration came from Yassir El Attar's Linguistic Roadmap to Darija.

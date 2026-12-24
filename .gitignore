@@ -1,0 +1,10 @@
+# Keep the populated dictionary, skip local models, checkpoints and backups.
+/database/*
+!/database/darija.db
+
+__pycache__/
+*.py[cod]
+*.zip
+*.log
+.env
+.env.*
