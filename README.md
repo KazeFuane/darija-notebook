@@ -2,7 +2,7 @@
 
 ## Run locally
 
-From this folder, use PHP 8 with pdo_sqlite enabled. Run `php -S 127.0.0.1:8074 -t public` and open http://127.0.0.1:8074/. Stop with Ctrl+C. Restart with the same command.
+From this folder, use PHP 8 with pdo_sqlite enabled. Run `php -S 127.0.0.1:8073 -t public` and open http://127.0.0.1:8074/. Stop with Ctrl+C. Restart with the same command.
 
 ## Word families
 
