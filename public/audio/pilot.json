@@ -1,0 +1,122 @@
+{
+  "244": {
+    "english": "coffee",
+    "latin": "9ahwa",
+    "arabic": "قهوة",
+    "msa": "قَهْوَة"
+  },
+  "720": {
+    "english": "street",
+    "latin": "zen9a",
+    "arabic": "زنقة",
+    "msa": "شَارِع"
+  },
+  "303": {
+    "english": "day",
+    "latin": "nhar",
+    "arabic": "نهار",
+    "msa": "يَوْم"
+  },
+  "111": {
+    "english": "hello",
+    "latin": "ahlan",
+    "arabic": "أهلا",
+    "msa": "مَرْحَبًا"
+  },
+  "874": {
+    "english": "fish",
+    "latin": "7outa",
+    "arabic": "حوتة",
+    "msa": "سَمَكَة"
+  },
+  "1": {
+    "english": "how",
+    "latin": "kifach",
+    "arabic": "كيفاش",
+    "msa": "كَيْفَ"
+  },
+  "2": {
+    "english": "where",
+    "latin": "fin",
+    "arabic": "فين",
+    "msa": "أَيْنَ"
+  },
+  "3": {
+    "english": "why",
+    "latin": "3lach",
+    "arabic": "علاش",
+    "msa": "لِمَاذَا"
+  },
+  "4": {
+    "english": "now",
+    "latin": "daba",
+    "arabic": "دابا",
+    "msa": "الآنَ"
+  },
+  "276": {
+    "english": "yesterday",
+    "latin": "lbar7",
+    "arabic": "لبارح",
+    "msa": "أَمْس"
+  },
+  "6": {
+    "english": "house",
+    "latin": "dar",
+    "arabic": "دار",
+    "msa": "بَيْت"
+  },
+  "7": {
+    "english": "book",
+    "latin": "ktab",
+    "arabic": "كتاب",
+    "msa": "كِتَاب"
+  },
+  "252": {
+    "english": "school",
+    "latin": "mdrasa",
+    "arabic": "مدرسة",
+    "msa": "مَدْرَسَة"
+  },
+  "688": {
+    "english": "city",
+    "latin": "mdina",
+    "arabic": "مدينة",
+    "msa": "مَدِينَة"
+  },
+  "640": {
+    "english": "money",
+    "latin": "flouss",
+    "arabic": "فلوس",
+    "msa": "مَال"
+  },
+  "911": {
+    "english": "eye",
+    "latin": "3in",
+    "arabic": "عين",
+    "msa": "عَيْن"
+  },
+  "2567": {
+    "english": "big",
+    "latin": "kbir",
+    "arabic": "كبير",
+    "msa": "كَبِير"
+  },
+  "2577": {
+    "english": "beautiful",
+    "latin": "zwin",
+    "arabic": "زوين",
+    "msa": "جَمِيل"
+  },
+  "4412": {
+    "english": "two",
+    "latin": "jouj",
+    "arabic": "جوج",
+    "msa": "اِثْنَان"
+  },
+  "4413": {
+    "english": "three",
+    "latin": "tlata",
+    "arabic": "تلاتة",
+    "msa": "ثَلَاثَة"
+  }
+}

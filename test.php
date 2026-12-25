@@ -81,4 +81,49 @@ checkFamily(array_column($first, 'family') === ['turn'] && !in_array('turn', arr
 $newId = addTestWord('his turn', 'noubto', 'نوبتو');
 $updated = lookup('his turn')[0]['forms'];
 checkFamily(count($updated) === 5 && $updated[2]['id'] === $newId, 'Saved form must replace the draft');
+require __DIR__ . '/audio.php';
+require __DIR__ . '/layout.php';
+if (count(pilotClips()) !== 20) throw new RuntimeException('Incomplete voice pilot');
+foreach (pilotClips() as $id => $recording) {
+    $entry = ['id'=>$id] + $recording;
+    foreach (array_keys(AUDIO_LABELS) as $field) {
+        $voice = $field === 'arabic' ? 'kore' : $field;
+        $file = "audio/$id-$voice.wav";
+        $header = file_get_contents(__DIR__ . "/public/$file", false, null, 0, 44);
+        if (substr($header, 0, 4) !== 'RIFF' || substr($header, 8, 4) !== 'WAVE' ||
+            !str_contains(audioButton($entry, $field), $file)) {
+            throw new RuntimeException("Missing or invalid recording for $file");
+        }
+        if (audioButton([$field=>'changed'] + $entry, $field) !== '') {
+            throw new RuntimeException("Stale audio for $file");
+        }
+        $checks += 2;
+    }
+    $file = "audio/$id-arabic.wav";
+    $path = __DIR__ . "/public/$file";
+    if (!is_file($path) || filesize($path) < 12044 ||
+        file_get_contents($path, false, null, 8, 4) !== 'WAVE' ||
+        !str_contains(audioButton($entry, 'arabic', true, true), $file)) {
+        throw new RuntimeException("Missing or invalid comparison recording for $file");
+    }
+    if (recordingPath(['latin'=>'changed'] + $entry, 'arabic') !== null ||
+        recordingPath(['latin'=>'changed'] + $entry, 'arabic', true) !== null) {
+        throw new RuntimeException("Stale Darija recording for $file");
+    }
+    $checks += 2;
+}
+$sample = lookup('how')[0];
+foreach (EXAMPLE_COLUMNS as $field => $language) {
+    $path = recordingPath($sample, $field);
+    $voice = $field === 'example' ? 'kore' : $language;
+    if (!$path || !str_starts_with($path, "audio/examples/$voice/") || !str_ends_with($path, '.mp3') ||
+        !str_contains(audioButton($sample, $field), $path)) {
+        throw new RuntimeException("Incorrect example recording for $field");
+    }
+    if (recordingPath([$field => 'Changed example.'] + $sample, $field) !== null ||
+        audioButton([$field => ''], $field) !== '') {
+        throw new RuntimeException("Stale example audio for $field");
+    }
+    $checks += 2;
+}
 echo "$checks checks passed\n";

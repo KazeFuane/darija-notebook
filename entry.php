@@ -20,7 +20,7 @@ $check = str_replace(['form','sense','wording'], ['English form','word sense','D
         <div class="columns <?= $hasMsa ? '' : 'two' ?>">
             <section class="language english">
                 <h3>English</h3>
-                <div class="headword"><bdi><?= escape($w['english']) ?></bdi></div>
+                <div class="headword"><bdi><?= escape($w['english']) ?></bdi><?= audioButton($w, 'english') ?></div>
                 <?php if ($grammar[0]): ?><div class="grammar"><?= escape($grammar[0]) ?></div><?php endif ?>
                 <p><?= escape($w['definition_en']) ?></p>
             </section>
@@ -29,6 +29,7 @@ $check = str_replace(['form','sense','wording'], ['English form','word sense','D
                 <div class="headword">
                     <bdi lang="ary" dir="rtl"><?= escape($w['arabic']) ?></bdi>
                     <bdi class="latin"><?= escape($w['latin']) ?></bdi>
+                    <?= audioButton($w, 'arabic') ?>
                 </div>
                 <?php if ($w['darija_ipa']): ?>
                 <div class="ipa"><span>IPA</span> /<?= escape($w['darija_ipa']) ?>/<?= $w['ipa_generated'] && $pending ? '<small>est.</small>' : '' ?></div>
@@ -39,7 +40,7 @@ $check = str_replace(['form','sense','wording'], ['English form','word sense','D
             <?php if ($hasMsa): ?>
             <section class="language msa">
                 <h3>Standard Arabic</h3>
-                <div class="headword"><bdi lang="ar" dir="rtl"><?= escape($w['msa']) ?></bdi></div>
+                <div class="headword"><bdi lang="ar" dir="rtl"><?= escape($w['msa']) ?></bdi><?= audioButton($w, 'msa') ?></div>
                 <?php if ($w['msa_ipa']): ?>
                 <div class="ipa"><span>IPA</span> /<?= escape($w['msa_ipa']) ?>/<?= $w['msa_method'] && $pending ? '<small>est.</small>' : '' ?></div>
                 <?php endif ?>
@@ -64,9 +65,13 @@ $check = str_replace(['form','sense','wording'], ['English form','word sense','D
         </footer>
         <?php if ($hasExample): ?>
         <div class="examples" id="examples-<?= $id ?>" <?= $query !== '' ? '' : 'hidden' ?>>
-            <?php foreach (['translation'=>['en','English'], 'example'=>['ary','Darija'], 'example_msa'=>['ar','Standard Arabic']] as $field => [$lang,$label]): ?>
+            <?php foreach (EXAMPLE_COLUMNS as $field => $language):
+                $lang = ['english'=>'en', 'arabic'=>'ary', 'msa'=>'ar'][$language]; ?>
             <?php if ($w[$field]): ?>
-            <div><span><?= $label ?></span><p lang="<?= $lang ?>" dir="<?= $lang==='en' ? 'ltr' : 'rtl' ?>"><?= escape($w[$field]) ?></p></div>
+            <div>
+                <div class="example-heading"><span><?= AUDIO_LABELS[$language] ?></span><?= audioButton($w, $field) ?></div>
+                <p lang="<?= $lang ?>" dir="<?= $lang==='en' ? 'ltr' : 'rtl' ?>"><?= escape($w[$field]) ?></p>
+            </div>
             <?php endif ?>
             <?php endforeach ?>
         </div>

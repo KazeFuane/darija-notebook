@@ -39,8 +39,8 @@ function renderFamily(array $family, string $query, bool $editor, bool $flagged)
                 <div aria-live="polite" aria-atomic="true" id="pair-<?= $name ?>">
                     <?php foreach ($pair as $i => [$target, $en, $lat, $ar]): ?>
                     <div data-target="<?= escape($target) ?>" <?= $i === $active ? '' : 'hidden' ?>>
-                        <strong><?= escape($en) ?></strong>
-                        <bdi lang="ary" dir="rtl"><?= escape($ar) ?></bdi>
+                        <div class="dialogue-line"><strong><?= escape($en) ?></strong><?= audioButton(['translation'=>$en], 'translation') ?></div>
+                        <div class="dialogue-line"><bdi lang="ary" dir="rtl"><?= escape($ar) ?></bdi><?= audioButton(['example'=>$ar], 'example') ?></div>
                         <span><?= escape($lat) ?></span>
                     </div>
                     <?php endforeach ?>

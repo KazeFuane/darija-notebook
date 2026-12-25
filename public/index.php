@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/../suggestions.php';
 require __DIR__ . '/../layout.php';
+require __DIR__ . '/../audio.php';
 require __DIR__ . '/../family-card.php';
 $query = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
 $page = max(1, min(10000000, (int)($_GET['page'] ?? 1)));
@@ -13,25 +14,10 @@ $pages = (int) ceil($total / PAGE_SIZE);
 $heading = $flagged ? 'Flagged drafts' : ($query !== '' ? 'Search results' : 'All entries');
 pageHeader($flagged ? 'Review' : 'Dictionary', $flagged ? 'review' : 'dictionary');
 ?>
-<script src="search.js" defer></script>
 <main id="content">
     <div class="hero">
         <h1>Darija <em>Dictionary</em></h1>
-        <form class="search" role="search" method="get">
-            <?php if ($flagged): ?><input type="hidden" name="flagged" value="1"><?php endif ?>
-            <?= icon('search') ?>
-            <input id="q" name="q" type="search" dir="auto" value="<?= escape($query) ?>"
-                   placeholder="Search in Darija, Arabizi, Arabic or English"
-                   aria-label="Search in Darija, Arabizi, Standard Arabic or English" autocomplete="off"
-                   autocapitalize="off" spellcheck="false" enterkeyhint="search"
-                   role="combobox" aria-autocomplete="list" aria-controls="matches" aria-expanded="false">
-            <button type="submit" class="button">Search</button>
-            <div class="suggestions" hidden>
-                <div id="match-heading"></div>
-                <ul role="listbox" aria-labelledby="match-heading" id="matches"></ul>
-            </div>
-            <span class="search-feedback" role="status" aria-live="polite"></span>
-        </form>
+        <?php searchForm($query, $flagged) ?>
         <div class="try">Try
             <?php foreach (['turn','beside','kifach','كتاب'] as $example): ?>
             <a href="?q=<?= rawurlencode($example) ?><?= $flagged ? '&amp;flagged=1' : '' ?>"><bdi><?= $example ?></bdi></a>

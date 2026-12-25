@@ -108,14 +108,9 @@ function indexTerms(PDO $db, int $id, array $entry, array $variants): void
 const ENTRY_SELECT = "SELECT e.*, (SELECT group_concat(spelling, ', ') FROM terms
     WHERE entry_id=e.id AND kind='variant') AS spellings FROM entries e";
 
-function lookup(string $query, int $page = 0, ?int &$total = null, bool $flagged = false): array
+function matchingPriorities(string $key, bool $flagged = false): array
 {
     $db = database();
-    $key = searchKey($query);
-    if ($key === '' && trim($query) !== '') {
-        $total = 0;
-        return [];
-    }
     $params = [];
     $join = '';
     $filter = $flagged ? ' WHERE ' . FLAGGED_ENTRIES : '';
@@ -127,11 +122,22 @@ function lookup(string $query, int $page = 0, ?int &$total = null, bool $flagged
         $join = " JOIN ($matches) m ON m.entry_id=e.id";
         $score = 'm.priority';
     }
-    // Rank lightweight IDs first. A family occupies one slot even when its
-    // individual forms would otherwise land on opposite sides of a page break.
     $match = $db->prepare("SELECT e.id, $score FROM entries e $join $filter");
     $match->execute($params);
-    $priorities = $match->fetchAll(PDO::FETCH_KEY_PAIR);
+    return $match->fetchAll(PDO::FETCH_KEY_PAIR);
+}
+
+function lookup(string $query, int $page = 0, ?int &$total = null, bool $flagged = false): array
+{
+    $db = database();
+    $key = searchKey($query);
+    if ($key === '' && trim($query) !== '') {
+        $total = 0;
+        return [];
+    }
+    // Rank lightweight IDs first. A family occupies one slot even when its
+    // individual forms would otherwise land on opposite sides of a page break.
+    $priorities = matchingPriorities($key, $flagged);
     $groups = prepareFamilies(wordFamilies($flagged), $key, $priorities);
     ksort($priorities, SORT_NUMERIC);
     arsort($priorities, SORT_NUMERIC);
