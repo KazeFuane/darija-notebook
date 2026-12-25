@@ -10,6 +10,15 @@ session_start(['cookie_httponly'=>true, 'cookie_samesite'=>'Strict']);
 $_SESSION['token'] ??= bin2hex(random_bytes(32));
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) ?? 0;
 $entry = [];
+if (!$id && is_string($_GET['family'] ?? null) && is_string($_GET['form'] ?? null)) {
+    $family = wordFamilies(false)[$_GET['family']] ?? [];
+    foreach ($family['forms'] ?? [] as $form) {
+        if (!isset($form['id']) && $form['arabic'] === $_GET['form']) {
+            $entry = $form;
+            break;
+        }
+    }
+}
 if (isset($_GET['id'])) {
     $load = database()->prepare(ENTRY_SELECT . ' WHERE e.id=?');
     $load->execute([$id]);

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Darija Notebook</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #09847a; }
+    }
+  </style>
+  <rect width="32" height="32" rx="8" fill="#096964"/>
+  <path fill="#ffc065" d="M16 2l2 2h2.5v2.5l2 2-2 2V13H18l-2 2-2-2h-2.5v-2.5l-2-2 2-2V4H14Z"/>
+  <path fill="#fff6df" d="M4 12Q10 12 15 17V28Q10 24 4 24ZM28 12Q22 12 17 17V28Q22 24 28 24Z"/>
+</svg>

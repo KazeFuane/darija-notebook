@@ -107,6 +107,18 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    for (const button of document.querySelectorAll('.swap')) {
+        const pair = document.getElementById(button.getAttribute('aria-controls'));
+        const branches = button.closest('.family').querySelectorAll('.branch');
+        button.addEventListener('click', () => {
+            const next = pair.querySelector('[hidden]');
+            for (const sentence of pair.children) sentence.hidden = sentence !== next;
+            for (const branch of branches) {
+                branch.classList.toggle('current', branch.dataset.form === next.dataset.target);
+            }
+        });
+    }
+
     for (const button of document.querySelectorAll('.examples-toggle, .preview')) {
         button.addEventListener('click', () => {
             const open = button.getAttribute('aria-expanded') !== 'true';

@@ -4,6 +4,14 @@
 
 From this folder, use PHP 8 with pdo_sqlite enabled. Run `php -S 127.0.0.1:8074 -t public` and open http://127.0.0.1:8074/. Stop with Ctrl+C. Restart with the same command.
 
+## Word families
+
+Search for **turn** or **beside**, or try a form such as **noubti**, **حداك** or **your turn**. A tree groups related forms for turn, beside, with, have and in. The highlighted Latin endings show what changes. Open a branch for its dictionary entry. **Swap roles** switches between two examples for turn and beside. You can also search for either sentence, such as “He's beside you” or “You're beside him”.
+
+Each family counts as one result before pagination. Review shows only flagged saved forms. A row marked **Draft** is a proposed form missing from the database. In the local editor, **Add entry** prefills its spelling and meaning. Saving the matching entry replaces that draft in the tree.
+
+The catalogue in `word-families.php` matches normalized Arabic spelling and English meaning together. This keeps distinct senses separate. Add a family there to group more entries. The database retains each form and its own review status. Changing its Arabic spelling or English meaning may require updating the catalogue.
+
 ## Manage vocabulary
 
 Open http://127.0.0.1:8074/admin.php or select Add word. Enter the Darija word in Arabic and Latin script, the Modern Standard Arabic equivalent and the English meaning. Use commas between alternate spellings. The optional IPA fields accept readings with or without slashes. Save each distinct meaning separately.

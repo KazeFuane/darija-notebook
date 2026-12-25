@@ -6,6 +6,7 @@ $grammar = explode(' · ', $w['grammar'] ?? '', 2);
 $pending = !$w['reviewed'];
 $check = str_replace(['form','sense','wording'], ['English form','word sense','Darija wording'], $w['usage_flags'] ?? '');
 ?>
+<?php if (empty($inFamily)): ?>
 <article class="entry">
     <button class="preview" aria-expanded="false" aria-controls="entry-<?= $id ?>">
         <bdi><?= escape($w['english']) ?></bdi>
@@ -14,6 +15,7 @@ $check = str_replace(['form','sense','wording'], ['English form','word sense','D
         <bdi lang="ar" dir="rtl"><?= escape($w['msa']) ?></bdi>
         <?= icon('chevron-down') ?>
     </button>
+<?php endif ?>
     <div class="card" id="entry-<?= $id ?>">
         <div class="columns <?= $hasMsa ? '' : 'two' ?>">
             <section class="language english">
@@ -84,4 +86,6 @@ $check = str_replace(['form','sense','wording'], ['English form','word sense','D
         <p>Arabic adapted from <a href="https://en.wiktionary.org/wiki/<?= rawurlencode(preg_replace('/[ً-ْٰـ]/u', '', $w['msa'])) ?>#Arabic">Wiktionary contributors</a> via <a href="https://kaikki.org/dictionary/Arabic/">Kaikki</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
         <?php endif ?>
     </dialog>
+<?php if (empty($inFamily)): ?>
 </article>
+<?php endif ?>

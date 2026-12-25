@@ -44,6 +44,42 @@ function uniqueSuggestions(iterable $rows, int $limit): array
     return array_values($items);
 }
 
+// Stream the indexed matches and yield at most one suggestion per family
+// through uniqueSuggestions. Exact bases take precedence over homonyms.
+function familySuggestions(iterable $prefix, string $key, bool $flagged): Generator
+{
+    $familyIds = $bases = $drafts = $other = [];
+    foreach (wordFamilies($flagged) as $name => $family) {
+        foreach (array_column($family['forms'], 'id') as $id) $familyIds[$id] = $name;
+        foreach (familyTerms($family) as [$spelling, $kind, $form]) {
+            $normalized = searchKey($spelling);
+            if (!str_starts_with($normalized, $key)) continue;
+            $item = compact('spelling', 'kind', 'normalized') + ['id'=>$name] + $form;
+            if (isset($form['family'])) {
+                if ($normalized === $key) yield $item;
+                else $bases[$name] ??= $item;
+            } elseif ($normalized === $key) {
+                $drafts[] = $item;
+            } else {
+                $other[] = $item;
+            }
+        }
+    }
+    foreach ($prefix as $row) {
+        $row['id'] = $familyIds[$row['id']] ?? $row['id'];
+        if ($row['normalized'] !== $key) {
+            // The SQL cursor puts all exact saved forms ahead of prefixes.
+            yield from $drafts;
+            $drafts = [];
+            $row = $bases[$row['id']] ?? $row;
+        }
+        yield $row;
+    }
+    yield from $drafts;
+    yield from $bases;
+    yield from $other;
+}
+
 function suggestions(string $query, bool $flagged = false): array
 {
     $empty = ['correction'=>false, 'items'=>[]];
@@ -60,7 +96,7 @@ function suggestions(string $query, bool $flagged = false): array
         ORDER BY t.normalized = :key DESC, t.kind = 'variant',
                  instr(t.normalized, ' ') > 0, t.normalized GLOB '*[0-9]*', t.normalized, e.id");
     $prefix->execute(['pattern'=>$pattern,'key'=>$key]);
-    $items = uniqueSuggestions($prefix, 6);
+    $items = uniqueSuggestions(familySuggestions($prefix, $key, $flagged), 6);
     if ($items) return ['correction'=>false,'items'=>$items];
 
     $letters = preg_split('//u', $key, -1, PREG_SPLIT_NO_EMPTY);

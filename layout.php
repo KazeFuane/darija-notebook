@@ -14,8 +14,10 @@ function pageHeader(string $title, string $active): void
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title><?= escape($title) ?> · Darija Notebook</title>
-<script src="reader.js"></script>
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg">
+<script src="reader.js?v=2"></script>
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>

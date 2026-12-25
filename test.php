@@ -32,4 +32,53 @@ foreach ($suggestionCases as $case) {
         exit(1);
     }
 }
-echo (count($cases) + count($suggestionCases)) . " checks passed\n";
+$checks = count($cases) + count($suggestionCases);
+function checkFamily(bool $condition, string $message): void
+{
+    global $checks;
+    if (!$condition) throw new RuntimeException($message);
+    $checks++;
+}
+
+// Deliberately place forms on different pages and use IDs unlike the import.
+function addTestWord(string $english, string $latin, string $arabic, string $flags = '', array $variants = []): int
+{
+    return saveEntry(compact('english', 'latin', 'arabic') + ['msa'=>'', 'usage_flags'=>$flags], $variants, 0, 0);
+}
+$mine = addTestWord('my turn', 'noubti', 'نوبتي', 'wording', ['nobti']);
+$verb = addTestWord('turn', 'Dar', 'دار');
+for ($i = 0; $i < 13; $i++) addTestWord("other$i", "x$i", "س$i");
+$yours = addTestWord('your turn', 'noubtek', 'نوبتك');
+$plural = addTestWord('your turn', 'noubtkom', 'نوبتكوم', 'form');
+$beside = addTestWord('beside', '7da', 'حدا');
+$you = addTestWord('beside you', '7dak', 'حداك', 'wording');
+$him = addTestWord('beside him', '7dah', 'حداه', 'sense');
+$inside = addTestWord('in him', 'fih', 'فيه');
+$otherSense = addTestWord('he can', 'fih', 'فيه');
+
+foreach (['turn','nouba','نُوبَة','MY TURN','your turn','nobti','نوبتك','her turn','نوبتو'] as $key) {
+    $family = lookup($key)[0];
+    checkFamily($family['family'] === 'turn' && $family['expanded'], "Missing family for $key");
+    checkFamily(array_column($family['forms'], 'id') === [$mine, $yours, $plural], "Incomplete tree for $key");
+}
+checkFamily(array_column(lookup('turn'), 'id') === [$verb], 'Unrelated turn sense was grouped');
+checkFamily(array_column(lookup('your turn')[0]['forms'], 'label') === ['', 'singular', '', '', 'plural'], 'Number labels');
+checkFamily(array_column(lookup('fih'), 'id') === [$otherSense], 'Homographs must stay separate');
+checkFamily(suggestions('turn')['items'][0]['latin'] === 'nouba', 'Missing base suggestion');
+checkFamily(suggestions('beside you')['items'][0]['latin'] === '7dak', 'Saved form should outrank a draft');
+checkFamily(count(suggestions('beside')['items']) === 1, 'Duplicate suggestions for one family');
+foreach (["he's beside you"=>'حداك', 'You’re beside him.'=>'حداه', 'هو حداك'=>'حداك', 'nta 7dah'=>'حداه'] as $q=>$target) {
+    checkFamily(lookup($q)[0]['exact'] === [$target], "Wrong role for $q");
+}
+$review = lookup('turn', 1, $total, true);
+checkFamily($total === 1 && array_column($review[0]['forms'], 'id') === [$mine, $plural], 'Review filter');
+checkFamily(!isset($review[0]['pair']) && count($review[0]['forms']) === 2, 'Drafts leaked into review');
+checkFamily(!lookup('her turn', 1, $total, true), 'Unsaved form in flagged search');
+$first = lookup('', 1, $total);
+$second = lookup('', 2);
+checkFamily($total === count($first) + count($second) && count($first) === PAGE_SIZE, 'Pagination count');
+checkFamily(array_column($first, 'family') === ['turn'] && !in_array('turn', array_column($second, 'family')), 'Split family');
+$newId = addTestWord('his turn', 'noubto', 'نوبتو');
+$updated = lookup('his turn')[0]['forms'];
+checkFamily(count($updated) === 5 && $updated[2]['id'] === $newId, 'Saved form must replace the draft');
+echo "$checks checks passed\n";

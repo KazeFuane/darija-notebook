@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/pronunciation.php';
+require_once __DIR__ . '/families.php';
 const HEADWORDS = ['arabic','latin','english','msa'];
 const PAGE_SIZE = 20;
 const FLAGGED_ENTRIES = "e.reviewed=0 AND e.usage_flags <> ''";
@@ -118,24 +119,33 @@ function lookup(string $query, int $page = 0, ?int &$total = null, bool $flagged
     $params = [];
     $join = '';
     $filter = $flagged ? ' WHERE ' . FLAGGED_ENTRIES : '';
-    $order = 'e.id';
+    $score = '0';
     if ($key !== '') {
         $matches = 'SELECT entry_id, max((normalized = :key) + (instr(normalized, :key) = 1)) AS priority FROM terms
                     WHERE instr(normalized, :key) > 0 GROUP BY entry_id';
         $params = ['key'=>$key];
         $join = " JOIN ($matches) m ON m.entry_id=e.id";
-        $order = 'priority DESC, e.id';
+        $score = 'm.priority';
     }
-    $count = $db->prepare("SELECT count(*) FROM entries e $join $filter");
-    $count->execute($params);
-    $total = (int)$count->fetchColumn();
-    $sql = ENTRY_SELECT . "$join $filter ORDER BY $order";
-    if ($page > 0) {
-        $sql .= ' LIMIT ' . PAGE_SIZE . ' OFFSET ' . (($page - 1) * PAGE_SIZE);
+    // Rank lightweight IDs first. A family occupies one slot even when its
+    // individual forms would otherwise land on opposite sides of a page break.
+    $match = $db->prepare("SELECT e.id, $score FROM entries e $join $filter");
+    $match->execute($params);
+    $priorities = $match->fetchAll(PDO::FETCH_KEY_PAIR);
+    $groups = prepareFamilies(wordFamilies($flagged), $key, $priorities);
+    ksort($priorities, SORT_NUMERIC);
+    arsort($priorities, SORT_NUMERIC);
+    $total = count($priorities);
+    $ids = array_keys($priorities);
+    if ($page > 0) $ids = array_slice($ids, ($page - 1) * PAGE_SIZE, PAGE_SIZE);
+    $singles = array_diff($ids, array_keys($groups));
+    if ($singles) {
+        $list = implode(',', array_map('intval', $singles));
+        foreach ($db->query(ENTRY_SELECT . " WHERE e.id IN ($list)") as $row) {
+            $groups[$row['id']] = $row;
+        }
     }
-    $statement = $db->prepare($sql);
-    $statement->execute($params);
-    return $statement->fetchAll();
+    return array_map(fn($id) => $groups[$id], $ids);
 }
 
 function saveEntry(array $entry, array $variants, int $id, int $revision): int

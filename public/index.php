@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/../suggestions.php';
 require __DIR__ . '/../layout.php';
+require __DIR__ . '/../family-card.php';
 $query = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
 $page = max(1, min(10000000, (int)($_GET['page'] ?? 1)));
 $editor = localEditor();
@@ -32,7 +33,7 @@ pageHeader($flagged ? 'Review' : 'Dictionary', $flagged ? 'review' : 'dictionary
             <span class="search-feedback" role="status" aria-live="polite"></span>
         </form>
         <div class="try">Try
-            <?php foreach (['coffee','kifach','كتاب','أين'] as $example): ?>
+            <?php foreach (['turn','beside','kifach','كتاب'] as $example): ?>
             <a href="?q=<?= rawurlencode($example) ?><?= $flagged ? '&amp;flagged=1' : '' ?>"><bdi><?= $example ?></bdi></a>
             <?php endforeach ?>
         </div>
@@ -66,7 +67,11 @@ pageHeader($flagged ? 'Review' : 'Dictionary', $flagged ? 'review' : 'dictionary
         <?php endif ?>
         <section aria-label="<?= $heading ?>" class="entries">
             <?php foreach ($words as $w): ?>
-                <?php require __DIR__ . '/../entry.php'; ?>
+                <?php if (isset($w['family'])): ?>
+                    <?php renderFamily($w, $query, $editor, $flagged); ?>
+                <?php else: ?>
+                    <?php require __DIR__ . '/../entry.php'; ?>
+                <?php endif ?>
             <?php endforeach ?>
         </section>
         <?php if ($pages > 1 && $words): ?>
